@@ -1,10 +1,19 @@
 
+
 name: RISC-V Processor Simulation
 
 on:
   workflow_dispatch:
+    inputs:
+      program:
+        description: "Enter 32-bit hexadecimal instructions separated by spaces"
+        required: true
+        type: string
+        default: "00A00093 01400113 002081B3 00100073"
+
   push:
     branches: [main]
+
   pull_request:
     branches: [main]
 
@@ -41,7 +50,6 @@ jobs:
           failed=0
 
           for tb in "${tests[@]}"; do
-            echo ""
             echo "========== $tb =========="
 
             if ! iverilog -g2012 -Wall -o "/tmp/$tb.sim" riscv.v "$tb.v"; then
@@ -56,10 +64,23 @@ jobs:
             fi
           done
 
-          echo ""
-          echo "========== FINAL RESULT =========="
           echo "Failed testbenches: $failed"
 
           if [ "$failed" -ne 0 ]; then
             exit 1
           fi
+
+      - name: Prepare custom program
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PROGRAM: ${{ inputs.program }}
+        run: |
+          printf '%s\n' "$PROGRAM" | tr '[:space:]' '\n' | sed '/^$/d' > program.hex
+          echo "Custom program:"
+          cat program.hex
+
+      - name: Run custom RISC-V program
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          iverilog -g2012 -Wall -o custom.sim riscv.v riscv_custom_tb.v
+          vvp custom.sim
