@@ -115,6 +115,9 @@ Final regression testing completed with:
 
 **11 testbenches, 0 failed testbenches.**
 
+## Architecture
+See [architecture.md](architecture.md) for the processor architecture and block diagram.
+
 ## Author
 
 Ashish Mishra
