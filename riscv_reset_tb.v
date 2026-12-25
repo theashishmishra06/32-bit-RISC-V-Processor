@@ -1,7 +1,7 @@
 
 `timescale 1ns/1ps
 
-module riscv_upper_tb;
+module riscv_reset_tb;
 
     reg clk = 0;
     reg reset = 1;
@@ -26,79 +26,83 @@ module riscv_upper_tb;
 
     always #5 clk = ~clk;
 
-    function [31:0] enc_u;
+    function [31:0] enc_i;
         input integer imm;
+        input integer rs1;
+        input integer funct3;
         input integer rd;
-        input integer opcode;
         begin
-            enc_u = {imm[19:0], rd[4:0], opcode[6:0]};
+            enc_i = {imm[11:0], rs1[4:0], funct3[2:0],
+                     rd[4:0], 7'b0010011};
         end
     endfunction
 
-    task check_reg;
-        input integer reg_num;
+    task check_value;
+        input [255:0] label_text;
+        input [31:0] actual;
         input [31:0] expected;
         begin
-            if (uut.regs[reg_num] === expected) begin
-                $display("PASS: x%0d = %h", reg_num, expected);
+            if (actual === expected) begin
+                $display("PASS: %0s", label_text);
                 pass_count = pass_count + 1;
             end
             else begin
-                $display("FAIL: x%0d Expected=%h Got=%h",
-                         reg_num, expected, uut.regs[reg_num]);
+                $display("FAIL: %0s Expected=%h Got=%h",
+                         label_text, expected, actual);
                 fail_count = fail_count + 1;
             end
         end
     endtask
 
     initial begin
+
         for (i = 0; i < 256; i = i + 1)
             uut.imem[i] = 32'h00000013;
 
-        // LUI x1, 0x12345
-        uut.imem[0] = enc_u(20'h12345, 1, 7'b0110111);
+        uut.imem[0] = enc_i(10, 0, 0, 1);
+        uut.imem[1] = enc_i(20, 0, 0, 2);
+        uut.imem[2] = 32'h00100073;
 
-        // AUIPC x2, 0x00012 (PC = 4)
-        uut.imem[1] = enc_u(20'h00012, 2, 7'b0010111);
-
-        // LUI x3, 0xFFFFF
-        uut.imem[2] = enc_u(20'hFFFFF, 3, 7'b0110111);
-
-        // AUIPC x4, 0xFFFFF (PC = 12)
-        uut.imem[3] = enc_u(20'hFFFFF, 4, 7'b0010111);
-
-        // EBREAK
-        uut.imem[4] = 32'h00100073;
-
-        repeat (2) @(negedge clk);
+        // Initial reset
+        repeat (2) @(posedge clk);
+        @(negedge clk);
         reset = 0;
 
-        repeat (20) @(posedge clk);
+        // Execute instructions
+        repeat (5) @(posedge clk);
         #1;
 
-        if (halted && !illegal_instr) begin
-            $display("PASS: Processor halted normally");
-            pass_count = pass_count + 1;
-        end
-        else begin
-            $display("FAIL: Processor did not halt normally");
-            fail_count = fail_count + 1;
-        end
+        $display("Before reset: PC=%h x1=%h x2=%h halted=%b",
+                 debug_pc, uut.regs[1], uut.regs[2], halted);
 
-        check_reg(0, 32'h00000000);
-        check_reg(1, 32'h12345000);
-        check_reg(2, 32'h00012004);
-        check_reg(3, 32'hFFFFF000);
-        check_reg(4, 32'hFFFFF00C);
+        check_value("x1 before reset", uut.regs[1], 32'd10);
+        check_value("x2 before reset", uut.regs[2], 32'd20);
+
+        // Keep reset HIGH for two complete clock cycles
+        @(negedge clk);
+        reset = 1;
+
+        repeat (2) @(posedge clk);
+        #1;
+
+        $display("After reset: PC=%h x1=%h x2=%h halted=%b illegal=%b reset=%b",
+                 debug_pc, uut.regs[1], uut.regs[2],
+                 halted, illegal_instr, reset);
+
+        check_value("PC reset to zero", debug_pc, 32'd0);
+        check_value("x1 cleared by reset", uut.regs[1], 32'd0);
+        check_value("x2 cleared by reset", uut.regs[2], 32'd0);
+        check_value("halted flag cleared", {31'b0, halted}, 32'd0);
+        check_value("illegal flag cleared", {31'b0, illegal_instr}, 32'd0);
 
         $display("--------------------------------");
-        $display("UPPER TESTS: %0d PASSED, %0d FAILED",
+        $display("RESET TESTS: %0d PASSED, %0d FAILED",
                  pass_count, fail_count);
 
         if (fail_count == 0)
-            $display("ALL UPPER TESTS PASSED");
+            $display("ALL RESET TESTS PASSED");
         else
-            $display("UPPER TESTS FAILED");
+            $display("RESET TESTS FAILED");
 
         $finish;
     end
