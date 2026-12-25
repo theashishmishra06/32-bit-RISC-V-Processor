@@ -118,6 +118,40 @@ Final regression testing completed with:
 ## Architecture
 See [architecture.md](architecture.md) for the processor architecture and block diagram.
 
+## Results
+
+The 32-bit RISC-V processor was verified using 11 Verilog testbenches.
+
+### Test Results
+
+| Testbench | Status |
+|---|---|
+| Basic Instruction Test | PASS |
+| R-Type Instruction Test | PASS |
+| I-Type Instruction Test | PASS |
+| Load Instruction Test | PASS |
+| Store Instruction Test | PASS |
+| Branch Instruction Test | PASS |
+| Jump Instruction Test | PASS |
+| Upper Immediate Test | PASS |
+| Illegal Instruction Test | PASS |
+| Register x0 Test | PASS |
+| Reset Test | PASS |
+
+### Final Regression Summary
+
+- Total Testbenches: 11
+- Passed Testbenches: 11
+- Failed Testbenches: 0
+- Overall Status: PASS
+
+All 11 testbenches passed during the final regression simulation.
+
+### Simulation Tools
+- Verilog HDL
+- Icarus Verilog
+- GTKWave (for waveform analysis, if used)
+
 ## Author
 
 Ashish Mishra
