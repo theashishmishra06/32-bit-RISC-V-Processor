@@ -157,7 +157,7 @@ All 11 testbenches passed during the final regression simulation.
 The following GTKWave waveform shows the execution
 of instructions and changes in processor signals.
 
-![RISC-V Simulation Waveform](screenshots/waveform_basic.png)
+![RISC-V Simulation Waveform](waveform_basic.png)
 ## Author
 
 Ashish Mishra
