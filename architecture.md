@@ -35,7 +35,7 @@ This project implements a 32-bit RISC-V processor using Verilog HDL. It supports
 ## 5. Memory Organization
 
 - Instruction memory is organized as 256 words of 32 bits.
-- Data memory is organized as 1024 words of 32 bits.
+- Data memory is organized as 1024 bytes.
 - Register file contains 32 registers, each 32 bits wide.
 - Register x0 always holds zero.
 
