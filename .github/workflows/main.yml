@@ -1,0 +1,65 @@
+
+name: RISC-V Processor Simulation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+
+      - name: Run all testbenches
+        shell: bash
+        run: |
+          tests=(
+            riscv_tb
+            riscv_extended_tb
+            riscv_itype_tb
+            riscv_load_tb
+            riscv_store_tb
+            riscv_branch_tb
+            riscv_jump_tb
+            riscv_upper_tb
+            riscv_illegal_tb
+            riscv_x0_tb
+            riscv_reset_tb
+          )
+
+          failed=0
+
+          for tb in "${tests[@]}"; do
+            echo ""
+            echo "========== $tb =========="
+
+            if ! iverilog -g2012 -Wall -o "/tmp/$tb.sim" riscv.v "$tb.v"; then
+              echo "COMPILE FAILED: $tb"
+              ((failed+=1))
+              continue
+            fi
+
+            if ! vvp "/tmp/$tb.sim"; then
+              echo "SIMULATION FAILED: $tb"
+              ((failed+=1))
+            fi
+          done
+
+          echo ""
+          echo "========== FINAL RESULT =========="
+          echo "Failed testbenches: $failed"
+
+          if [ "$failed" -ne 0 ]; then
+            exit 1
+          fi
