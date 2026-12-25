@@ -152,6 +152,12 @@ All 11 testbenches passed during the final regression simulation.
 - Icarus Verilog
 - GTKWave (for waveform analysis, if used)
 
+## Simulation Waveform
+
+The following GTKWave waveform shows the execution
+of instructions and changes in processor signals.
+
+![RISC-V Simulation Waveform](screenshots/waveform_basic.png)
 ## Author
 
 Ashish Mishra
