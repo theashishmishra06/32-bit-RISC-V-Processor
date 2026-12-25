@@ -59,3 +59,6 @@ The processor is verified using separate Verilog testbenches for:
 - Reset functionality
 
 The testbenches are used to verify processor functionality through simulation.
+
+<img width="886" height="1724" alt="image" src="https://github.com/user-attachments/assets/6678c315-7104-4ba7-aecf-c134d10d1183" />
+
