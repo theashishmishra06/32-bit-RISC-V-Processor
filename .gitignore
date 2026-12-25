@@ -1,0 +1,14 @@
+
+# Compiled simulation files
+*.sim
+*.vcd
+*.out
+*.o
+
+# Executable files
+riscv_sim
+riscv_*_sim
+
+# Temporary files
+*.log
+
