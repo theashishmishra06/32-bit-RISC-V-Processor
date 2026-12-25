@@ -63,7 +63,6 @@ The processor includes:
 |---|---|
 | riscv.v | Main processor implementation |
 | riscv_tb.v | Basic processor testbench |
-| riscv_tb_backup.v | Backup testbench |
 | riscv_extended_tb.v | Extended R-type tests |
 | riscv_itype_tb.v | I-type tests |
 | riscv_load_tb.v | Load instruction tests |
